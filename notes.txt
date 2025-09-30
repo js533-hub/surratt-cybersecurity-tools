@@ -1,0 +1,64 @@
+Enter the message to encrypt: We do not have class Monday!
+What is the secret shift? 7
+Here is the encrypted message: Dl kv uva ohcl jshzz Tvukhf!
+Here is the decrypted message: We do not have class Monday!
+
+
+
+
+1. Registration (account creation)
+
+The user chooses a username and password (e.g., alice / admin123).
+
+The server generates a random salt for this user (e.g., 16 random bytes).
+
+The server hashes the salt + password (e.g., SHA-256(salt + password)).
+
+In the database, the server stores:
+
+username
+
+the salt (as hex or base64, doesn’t need to be secret)
+
+the hashed password (digest)
+
+💾 Example database row:
+
+username: alice
+salt: 8a3f1d2c9e0e4b24d7a8a5b92f6c88e1
+hashed_password: 8f77e20d63d428d7c1f86d847f88f430b7a597e76cfe4f63e24f9d3dff5d76df
+
+
+2. Login attempt
+
+Alice enters her username (alice) and clear-text password (admin123).
+
+The server looks up Alice’s record in the database and retrieves:
+
+the stored salt
+
+the stored hashed password
+
+The server recomputes:
+SHA-256(stored_salt + entered_password)
+
+The server compares the newly computed hash to the stored hash.
+
+3. Match vs. no match
+
+If the hashes are equal, the password is correct → login successful ✅
+
+If the hashes differ, the password is wrong → login failed ❌
+
+4. Why this works
+
+Because the salt is unique per user:
+
+Even if two users pick the same password, their hashes differ.
+
+Rainbow tables / precomputed MD5/SHA-256 lists don’t work, because the salt changes the input.
+
+Because only the hash + salt are stored, the actual password never lives in the database in plain text.
+
+⚡ Teaching analogy:
+Think of the salt like adding a “secret spice” to every password recipe. Even if two cooks start with the same ingredient (“admin123”), each dish tastes different because they each add a different spice.
